@@ -1,0 +1,13 @@
+{
+  "name": "pm-task-board",
+  "displayName": "PM Task Board",
+  "version": "0.2.0",
+  "author": "thunderning",
+  "description": "Interactive side-pane and full-page task board (MCP App) with persistent TASK.md handoff sheets, git worktree telemetry, and one-click gate replies for PM + Codex workflows.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "打开任务看板，查看当前所有进行中和待确认的任务",
+    "把当前工程任务登记到看板并挂载方案确认门禁",
+    "从任务看板恢复上次未完成的任务进度"
+  ]
+}

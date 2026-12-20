@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PM Task Board</title>
+  <style>/*__INLINE_CSS__*/</style>
+</head>
+<body>
+  <div id="app" class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot" id="live-dot" title="自动刷新正常"></span>
+        <div class="brand-text">
+          <h1>PM Task Board</h1>
+          <span class="subtitle" id="surface-hint">连接宿主中...</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="attention-pill hidden" id="attention-pill">0 待处理</span>
+        <button class="btn btn-ghost btn-sm" id="btn-new" title="新建任务">+ 新建</button>
+        <button class="btn btn-ghost btn-sm" id="btn-refresh" title="立即刷新">刷新</button>
+        <label class="toggle-archived" title="显示已归档任务">
+          <input type="checkbox" id="chk-archived" />
+          <span>归档</span>
+        </label>
+      </div>
+    </header>
+
+    <section id="new-task-panel" class="composer hidden">
+      <div class="composer-row">
+        <input id="new-title" class="input" type="text" placeholder="任务标题，例如：修复图鉴筛选边界问题" />
+        <input id="new-repo" class="input input-sm" type="text" placeholder="仓库路径（可选）" />
+      </div>
+      <textarea id="new-goal" class="textarea" rows="2" placeholder="目标或背景说明（可选）"></textarea>
+      <div class="composer-actions">
+        <button class="btn btn-primary btn-sm" id="btn-create-save">创建到看板</button>
+        <button class="btn btn-secondary btn-sm hidden" id="btn-create-send">创建并发送给当前对话</button>
+        <button class="btn btn-ghost btn-sm" id="btn-create-cancel">取消</button>
+      </div>
+    </section>
+
+    <nav class="filterbar" id="filterbar" aria-label="状态筛选"></nav>
+
+    <main id="board-root" class="board-root">
+      <div class="empty-state">正在加载任务看板...</div>
+    </main>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </div>
+  <script type="module">/*__INLINE_JS__*/</script>
+</body>
+</html>

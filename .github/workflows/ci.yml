@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: plugins/pm-task-board/package-lock.json
+      - name: Build and test pm-task-board
+        working-directory: plugins/pm-task-board
+        run: |
+          npm ci
+          npm run build
+          npm test
+      - name: Validate install.sh syntax
+        run: bash -n install.sh
