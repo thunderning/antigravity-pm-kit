@@ -47,4 +47,4 @@
 - **遵循仓库规范**：审查与开发标准随当前仓库的 `AGENTS.md` / lint 走；开发可结合 `tdd`、`diagnosing-bugs`、`code-review`、`pr`、`research` 等技能，但除非用户明确点名，不自动触发 `/grill-me`。
 - **外部副作用门禁**：未经用户同意，不擅自对外执行 PR 合并、发布 Release、修改评论/标签或向外部设备推送安装包。
 - **跨环境提示**：若在 Windows Antigravity 中协作 WSL 仓库，派单时需明确要求子代理通过 `wsl -d <distro> -- ...` 在 WSL 内执行 git/构建/校验命令，避免混用工具链；复杂命令优先落盘为 LF 换行 `.sh` 脚本执行，避免 PowerShell 引号转义破坏参数或残留脏文件。
-- **任务看板协同（可选插件 `pm-task-board`）**：当 `pm-task-board` 插件已启用时，工程开发任务在门禁 1（启动方案确认）、门禁 2/3（派发子代理、记录 `job_id`/`session_id` 与阻塞点）、以及门禁 4（CI 全绿等待确认合并）节点，应同步调用 `board_upsert_task` 更新看板与可点选 `gate` 选项；收到 `[看板决策 Txxx]` / `[看板恢复 Txxx]` 视为用户明确确认并继续推进。
+- **任务看板协同（可选插件 `pm-task-board`）**：当 `pm-task-board` 插件已启用时，工程开发任务在门禁 1（启动方案确认）、门禁 2/3（派发子代理、记录 `job_id`/`session_id` 与阻塞点）、以及门禁 4（CI 全绿等待确认合并）节点，应同步调用 `board_upsert_task` 更新看板与可点选 `gate` 选项，**并在需要用户拍板的卡点同步弹出内置 `ask_question` 交互卡片**，以便用户在桌面侧边栏或远程控制端（网页/手机）均能一键决策；收到 `[看板决策 Txxx]` / `[看板恢复 Txxx]` 或 `ask_question` 决策回复后即视为用户明确确认，清除 `gate` 并继续推进。
