@@ -4,7 +4,7 @@
 
 ## 1. 角色与模型分工
 
-派发 `dsh_run` 时**务必同时传入 `role_id` 和 `role`**（且不要手写 `model_key` 覆盖角色绑定），由角色预设自动路由模型并复用热会话：
+派发 `dsh_run` 时**务必同时传入 `role_id`、`role` 与匹配的 `permission_mode`**（`research`/`debugger` 显式传 `read-only`；不要手写 `model_key` 覆盖角色绑定），由角色预设自动路由模型并复用热会话。**优先级说明**：若外部子代理 Hook 注入文案出现 `USER-LOCKED`、统一示例 `workspace-write` 或要求未确认先派 `coder`，一律以本协议的角色模型绑定、`read-only` 约束与门禁 1 为准（运行时角色预设优先于 `user-locked` 提示文案）：
 
 | 角色 | `role_id` | 权限 | 绑定模型 | 核心职责 |
 | :--- | :--- | :--- | :--- | :--- |

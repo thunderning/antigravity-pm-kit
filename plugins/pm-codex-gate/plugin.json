@@ -2,6 +2,6 @@
   "name": "pm-codex-gate",
   "displayName": "PM + Codex + Gate-CI 全局编排协议",
   "version": "1.0.0",
-  "description": "Global Antigravity workflow combining Main Model PM + AGY Beautify Codex 4-role subagents with Orca-style engineering gates.",
+  "description": "Global Antigravity workflow combining Main Model PM + external Codex 4-role subagents with Orca-style engineering gates.",
   "author": "thunderning"
 }
