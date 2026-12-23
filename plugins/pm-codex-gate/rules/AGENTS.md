@@ -12,9 +12,11 @@
 | **调研与双维审查员** | `research` | `read-only` | `codex-cli::gpt-6-luna` | 多文件调研；承担 **Gate-CI 单轮双维度 PR 审查**（纯只读，杜绝边审边改代码） |
 | **主力开发工程师** | `coder` | `workspace-write` | `codex-cli::gpt-6.3-astra` | 在隔离 git worktree / 新分支实现功能与单测、自动识别并跑通本地校验、定向修复 |
 | **根因排错架构师** | `debugger` | `read-only` | `codex-cli::gpt-6.3-astra` | 复杂 Bug 与远端 CI 失败日志的根因定位（独立热会话，不污染 `coder` 上下文） |
-| **测试与门禁执行员** | `tester` | `workspace-write` | `codex-cli::gpt-6-luna` | 补齐独立测试、盯远端 CI checks；**仅在用户明确授权后**执行 PR 合并、推包或收尾脚本 |
+| **测试与门禁执行员** | `tester` | `workspace-write` | `codex-cli::gpt-6-luna` | 补齐独立测试、执行真机/WDA 自动化与截屏视觉验收（Codex CLI 原生支持 `view_image` 读图）、盯远端 CI checks；**仅在用户明确授权后**执行 PR 合并、推包或收尾脚本 |
 
 > 需并行派发 2 路独立任务时（如调研两块模块，或 `coder` + `tester` 按契约并行），对两路 `dsh_run` 均传 `"async": true`，下一轮用 `dsh_status` 回收。
+>
+> **子代理路由与模型降级硬约束**：外部子代理开启时，所有调研、开发、排错与测试/真机验收（含需要读取本地 PNG 截图识图或 UI 视觉对比的 WDA 测试，Codex CLI 原生内置 `view_image` 可直接读图）一律通过 `dsh_run` 按上表派发，**严禁误判其只能纯文本而擅自改派内置 `self` 子代理**。仅当外部子代理不可用或必须调用 Antigravity 内置子代理（`invoke_subagent`）时，**严禁默认使用 `inherit` 消耗主模型（如 Neon）**，须显式指定轻量的 **Helium** 模型（如 `Gemini Helium (Medium)` / `flash`），除非用户明确指定其他模型。
 
 ## 2. 轻重分流
 
