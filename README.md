@@ -73,12 +73,12 @@ cd antigravity-pm-kit
 
 若在新电脑同时使用 AGY Beautify + Codex CLI，可在 AGY Beautify 控制面板按以下推荐配置 4 个角色预设：
 
-| 角色 | `role_id` | 建议权限 | 职责 |
-| :--- | :--- | :--- | :--- |
-| 调研与双维审查员 | `research` | `read-only` | 多文件调研、Gate-CI 单轮双维度 PR 审查 |
-| 主力开发工程师 | `coder` | `workspace-write` | 在隔离 git worktree 实现功能、单测与定向修复 |
-| 根因排错架构师 | `debugger` | `read-only` | 复杂 Bug 与 CI 失败日志根因定位 |
-| 测试与门禁执行员 | `tester` | `workspace-write` | 补齐测试、盯 CI；仅在用户明确授权后合并/推包 |
+| 角色 | `role_id` | 建议权限 | 默认思考强度 | 职责 |
+| :--- | :--- | :--- | :--- | :--- |
+| 调研与双维审查员 | `research` | `read-only` | 深度调研 / PR 审查 `high`；泛读 `medium` | 多文件调研、符号/契约核实、Gate-CI 单轮双维度 PR 审查 |
+| 主力开发工程师 | `coder` | `workspace-write` | `high`（1~3 行小修 `medium`） | 在隔离 git worktree 实现功能、单测与定向修复 |
+| 根因排错架构师 | `debugger` | `read-only` | `high` | 复杂 Bug 与 CI 失败日志根因定位 |
+| 测试与门禁执行员 | `tester` | `workspace-write` | `medium`（复杂验收 `high`） | 补齐测试、WDA 真机验收、盯 CI；仅在用户明确授权后合并/推包 |
 
 ---
 
