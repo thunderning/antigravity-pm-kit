@@ -4,7 +4,9 @@ param(
   [string]$Repo = 'thunderning/antigravity-pm-kit',
   [string]$Branch = 'main',
   [switch]$SkipGate,
-  [switch]$SkipTests
+  [switch]$SkipTests,
+  [switch]$SkipBeautify,
+  [switch]$RulesOnly
 )
 
 $ErrorActionPreference = 'Stop'
@@ -13,8 +15,10 @@ function Write-Step([string]$msg) {
   Write-Host "==> $msg" -ForegroundColor Cyan
 }
 
-if (-not (Get-Command node -ErrorAction SilentlyContinue) -or -not (Get-Command npm -ErrorAction SilentlyContinue)) {
-  throw '未检测到 Node.js / npm。请先安装 Node.js 20+（https://nodejs.org/）后重新运行。'
+if (-not $RulesOnly) {
+  if (-not (Get-Command node -ErrorAction SilentlyContinue) -or -not (Get-Command npm -ErrorAction SilentlyContinue)) {
+    throw '未检测到 Node.js / npm。请先安装 Node.js 20+（https://nodejs.org/）后重新运行。'
+  }
 }
 
 $tempDir = $null
@@ -42,26 +46,37 @@ try {
 
   # 1. Install pm-task-board (preserves ~/.gemini/config/plugin-data/pm-task-board)
   $boardDst = Join-Path $TargetDir 'pm-task-board'
-  Write-Step "安装 pm-task-board -> $boardDst"
-  if (Test-Path $boardDst) {
-    Remove-Item -Recurse -Force $boardDst
-  }
-  Copy-Item -Recurse -Force (Join-Path $sourceRoot 'plugins\pm-task-board') $boardDst
-
-  Push-Location $boardDst
-  try {
-    Write-Step '安装依赖并构建 pm-task-board (npm ci && npm run build)...'
-    npm ci --no-audit --no-fund
-    if ($LASTEXITCODE -ne 0) { throw "npm ci 失败 (exit $LASTEXITCODE)" }
-    npm run build
-    if ($LASTEXITCODE -ne 0) { throw "npm run build 失败 (exit $LASTEXITCODE)" }
-    if (-not $SkipTests) {
-      Write-Step '运行自检单测 (npm test)...'
-      npm test
-      if ($LASTEXITCODE -ne 0) { throw "npm test 失败 (exit $LASTEXITCODE)" }
+  if ($RulesOnly) {
+    $boardRulesDst = Join-Path $boardDst 'rules\AGENTS.md'
+    if (Test-Path (Join-Path $boardDst 'plugin.json')) {
+      Write-Step "快速同步 pm-task-board 规则 -> $boardRulesDst"
+      New-Item -ItemType Directory -Path (Split-Path $boardRulesDst -Parent) -Force | Out-Null
+      Copy-Item -Force (Join-Path $sourceRoot 'plugins\pm-task-board\rules\AGENTS.md') $boardRulesDst
+    } else {
+      Write-Step '本机尚未安装 pm-task-board，跳过其规则同步（去掉 -RulesOnly 可完整安装）。'
     }
-  } finally {
-    Pop-Location
+  } else {
+    Write-Step "安装 pm-task-board -> $boardDst"
+    if (Test-Path $boardDst) {
+      Remove-Item -Recurse -Force $boardDst
+    }
+    Copy-Item -Recurse -Force (Join-Path $sourceRoot 'plugins\pm-task-board') $boardDst
+
+    Push-Location $boardDst
+    try {
+      Write-Step '安装依赖并构建 pm-task-board (npm ci && npm run build)...'
+      npm ci --no-audit --no-fund
+      if ($LASTEXITCODE -ne 0) { throw "npm ci 失败 (exit $LASTEXITCODE)" }
+      npm run build
+      if ($LASTEXITCODE -ne 0) { throw "npm run build 失败 (exit $LASTEXITCODE)" }
+      if (-not $SkipTests) {
+        Write-Step '运行自检单测 (npm test)...'
+        npm test
+        if ($LASTEXITCODE -ne 0) { throw "npm test 失败 (exit $LASTEXITCODE)" }
+      }
+    } finally {
+      Pop-Location
+    }
   }
 
   # 2. Install pm-codex-gate unless skipped
@@ -74,8 +89,16 @@ try {
     Copy-Item -Recurse -Force (Join-Path $sourceRoot 'plugins\pm-codex-gate') $gateDst
   }
 
+  # 3. Sync AGY Beautify role presets, timeout (540s) & default reasoning effort (high) if installed
+  $syncScript = Join-Path $sourceRoot 'scripts\sync-beautify.mjs'
+  if (-not $SkipBeautify -and (Test-Path $syncScript) -and (Get-Command node -ErrorAction SilentlyContinue)) {
+    Write-Step '检测并同步 AGY Beautify 角色预设、超时(540s)与默认思考强度(high)...'
+    node $syncScript
+    if ($LASTEXITCODE -ne 0) { throw "sync-beautify.mjs 失败 (exit $LASTEXITCODE)" }
+  }
+
   Write-Host ''
-  Write-Host '安装完成！' -ForegroundColor Green
+  Write-Host '同步/安装完成！' -ForegroundColor Green
   Write-Host "  插件目录: $TargetDir"
   Write-Host '  数据目录: ~/.gemini/config/plugin-data/pm-task-board (升级不会覆盖已有任务)'
   Write-Host ''

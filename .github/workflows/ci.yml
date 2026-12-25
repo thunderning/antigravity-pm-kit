@@ -21,5 +21,7 @@ jobs:
           npm ci
           npm run build
           npm test
+      - name: Test sync-beautify script
+        run: node --test scripts/sync-beautify.test.mjs
       - name: Validate install.sh syntax
         run: bash -n install.sh

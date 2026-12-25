@@ -6,6 +6,8 @@ REPO="thunderning/antigravity-pm-kit"
 BRANCH="main"
 SKIP_GATE=0
 SKIP_TESTS=0
+SKIP_BEAUTIFY=0
+RULES_ONLY=0
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -29,8 +31,16 @@ while [ $# -gt 0 ]; do
       SKIP_TESTS=1
       shift
       ;;
+    --skip-beautify)
+      SKIP_BEAUTIFY=1
+      shift
+      ;;
+    --rules-only)
+      RULES_ONLY=1
+      shift
+      ;;
     -h|--help)
-      echo "Usage: ./install.sh [--target DIR] [--skip-gate] [--skip-tests]"
+      echo "Usage: ./install.sh [--target DIR] [--skip-gate] [--skip-tests] [--skip-beautify] [--rules-only]"
       exit 0
       ;;
     *)
@@ -44,9 +54,11 @@ step() {
   printf '\n==> %s\n' "$1"
 }
 
-if ! command -v node >/dev/null 2>&1 || ! command -v npm >/dev/null 2>&1; then
-  echo "Error: Node.js 20+ and npm are required. Please install from https://nodejs.org/." >&2
-  exit 1
+if [ "$RULES_ONLY" -eq 0 ]; then
+  if ! command -v node >/dev/null 2>&1 || ! command -v npm >/dev/null 2>&1; then
+    echo "Error: Node.js 20+ and npm are required. Please install from https://nodejs.org/." >&2
+    exit 1
+  fi
 fi
 
 TEMP_DIR=""
@@ -82,20 +94,30 @@ fi
 mkdir -p "$TARGET_DIR"
 
 BOARD_DST="${TARGET_DIR}/pm-task-board"
-step "安装 pm-task-board -> ${BOARD_DST}"
-rm -rf "$BOARD_DST"
-cp -R "$SOURCE_ROOT/plugins/pm-task-board" "$BOARD_DST"
-
-(
-  cd "$BOARD_DST"
-  step "安装依赖并构建 pm-task-board (npm ci && npm run build)..."
-  npm ci --no-audit --no-fund
-  npm run build
-  if [ "$SKIP_TESTS" -eq 0 ]; then
-    step "运行自检单测 (npm test)..."
-    npm test
+if [ "$RULES_ONLY" -eq 1 ]; then
+  if [ -f "${BOARD_DST}/plugin.json" ]; then
+    step "快速同步 pm-task-board 规则 -> ${BOARD_DST}/rules/AGENTS.md"
+    mkdir -p "${BOARD_DST}/rules"
+    cp "$SOURCE_ROOT/plugins/pm-task-board/rules/AGENTS.md" "${BOARD_DST}/rules/AGENTS.md"
+  else
+    step "本机尚未安装 pm-task-board，跳过其规则同步（去掉 --rules-only 可完整安装）。"
   fi
-)
+else
+  step "安装 pm-task-board -> ${BOARD_DST}"
+  rm -rf "$BOARD_DST"
+  cp -R "$SOURCE_ROOT/plugins/pm-task-board" "$BOARD_DST"
+
+  (
+    cd "$BOARD_DST"
+    step "安装依赖并构建 pm-task-board (npm ci && npm run build)..."
+    npm ci --no-audit --no-fund
+    npm run build
+    if [ "$SKIP_TESTS" -eq 0 ]; then
+      step "运行自检单测 (npm test)..."
+      npm test
+    fi
+  )
+fi
 
 if [ "$SKIP_GATE" -eq 0 ]; then
   GATE_DST="${TARGET_DIR}/pm-codex-gate"
@@ -104,9 +126,14 @@ if [ "$SKIP_GATE" -eq 0 ]; then
   cp -R "$SOURCE_ROOT/plugins/pm-codex-gate" "$GATE_DST"
 fi
 
+if [ "$SKIP_BEAUTIFY" -eq 0 ] && [ -f "$SOURCE_ROOT/scripts/sync-beautify.mjs" ] && command -v node >/dev/null 2>&1; then
+  step "检测并同步 AGY Beautify 角色预设、超时(540s)与默认思考强度(high)..."
+  node "$SOURCE_ROOT/scripts/sync-beautify.mjs"
+fi
+
 cat <<EOF
 
-安装完成！
+同步/安装完成！
   插件目录: ${TARGET_DIR}
   数据目录: ~/.gemini/config/plugin-data/pm-task-board (升级不会覆盖已有任务)
 
