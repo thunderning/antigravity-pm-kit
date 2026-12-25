@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { copyFileSync, existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const RECOMMENDED_TIMEOUT_SEC = 540;
@@ -74,12 +74,56 @@ function syncJsonFile(filePath, patch, { dryRun = false } = {}) {
   return { path: filePath, status: dryRun ? 'would-update' : 'updated', changed: true };
 }
 
+export function resolveWindowsNativeCodexExe({
+  platform = process.platform,
+  arch = process.arch,
+  env = process.env,
+} = {}) {
+  if (platform !== 'win32') return '';
+  const pkg = arch === 'arm64' ? 'codex-win32-arm64' : 'codex-win32-x64';
+  const triple = arch === 'arm64' ? 'aarch64-pc-windows-msvc' : 'x86_64-pc-windows-msvc';
+  const roots = new Set();
+
+  const pathVar = String(env.PATH || env.Path || '');
+  for (const rawEntry of pathVar.split(';')) {
+    const dir = rawEntry.trim().replace(/^["']|["']$/g, '');
+    if (!dir) continue;
+    if (existsSync(join(dir, 'codex.cmd')) || existsSync(join(dir, 'codex.exe'))) {
+      roots.add(dir);
+    }
+  }
+  if (env.APPDATA) roots.add(join(env.APPDATA, 'npm'));
+  if (env.LOCALAPPDATA) roots.add(join(env.LOCALAPPDATA, 'pnpm'));
+
+  for (const root of roots) {
+    const candidates = [
+      join(root, 'node_modules', '@openai', 'codex', 'node_modules', '@openai', pkg, 'vendor', triple, 'bin', 'codex.exe'),
+      join(root, 'node_modules', '@openai', pkg, 'vendor', triple, 'bin', 'codex.exe'),
+      join(root, 'node_modules', '@openai', 'codex', 'vendor', triple, 'bin', 'codex.exe'),
+    ];
+    for (const candidate of candidates) {
+      if (existsSync(candidate)) return resolve(candidate);
+    }
+  }
+  return '';
+}
+
+function shouldUpdateCodexPath(currentValue, detectedExe) {
+  if (!detectedExe) return false;
+  const cur = String(currentValue || '').trim();
+  if (!cur) return true;
+  if (/\.(cmd|bat)$/i.test(cur)) return true;
+  if (!existsSync(cur)) return true;
+  return false;
+}
+
 export function syncBeautifyConfig({
   configDir = join(homedir(), '.gemini', 'config', 'agy-beautify'),
   timeoutSec = RECOMMENDED_TIMEOUT_SEC,
   reasoningEffort = RECOMMENDED_REASONING_EFFORT,
   rolePresets = RECOMMENDED_ROLE_PRESETS,
   customDirective = RECOMMENDED_CUSTOM_DIRECTIVE,
+  codexCliPath,
   dryRun = false,
 } = {}) {
   const dir = resolve(configDir);
@@ -88,37 +132,44 @@ export function syncBeautifyConfig({
   }
 
   const clampedTimeout = Math.max(30, Math.min(900, Math.round(Number(timeoutSec) || RECOMMENDED_TIMEOUT_SEC)));
+  const detectedCodexExe = codexCliPath !== undefined ? String(codexCliPath || '').trim() : resolveWindowsNativeCodexExe();
   const settingsPath = join(dir, 'settings.json');
   const statePath = join(dir, 'ext-subagent-state.json');
 
   const results = [];
   if (existsSync(settingsPath)) {
-    results.push(
-      syncJsonFile(
-        settingsPath,
-        {
-          extSubagentReasoningEffort: reasoningEffort,
-          extSubagentTimeoutSec: clampedTimeout,
-          extSubagentRolePresets: rolePresets,
-          extSubagentCustomDirective: customDirective,
-        },
-        { dryRun },
-      ),
-    );
+    const patch = {
+      extSubagentReasoningEffort: reasoningEffort,
+      extSubagentTimeoutSec: clampedTimeout,
+      extSubagentRolePresets: rolePresets,
+      extSubagentCustomDirective: customDirective,
+    };
+    try {
+      const cur = JSON.parse(readFileSync(settingsPath, 'utf8'));
+      if (shouldUpdateCodexPath(cur?.extSubagentCodexPath, detectedCodexExe)) {
+        patch.extSubagentCodexPath = detectedCodexExe;
+      }
+    } catch {
+      // Let syncJsonFile throw a clear parse error without overwriting
+    }
+    results.push(syncJsonFile(settingsPath, patch, { dryRun }));
   }
   if (existsSync(statePath)) {
-    results.push(
-      syncJsonFile(
-        statePath,
-        {
-          reasoningEffort,
-          timeoutSec: clampedTimeout,
-          rolePresets,
-          customDirective,
-        },
-        { dryRun },
-      ),
-    );
+    const patch = {
+      reasoningEffort,
+      timeoutSec: clampedTimeout,
+      rolePresets,
+      customDirective,
+    };
+    try {
+      const cur = JSON.parse(readFileSync(statePath, 'utf8'));
+      if (shouldUpdateCodexPath(cur?.codexCliPath, detectedCodexExe)) {
+        patch.codexCliPath = detectedCodexExe;
+      }
+    } catch {
+      // Let syncJsonFile throw a clear parse error without overwriting
+    }
+    results.push(syncJsonFile(statePath, patch, { dryRun }));
   }
 
   return { found: results.length > 0, configDir: dir, results };

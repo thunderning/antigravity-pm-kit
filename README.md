@@ -57,7 +57,7 @@ cd antigravity-pm-kit
 
 > **数据安全**：
 > - 安装/覆盖更新脚本只更新 `~/.gemini/config/plugins/` 下的插件代码，**不会触碰** `~/.gemini/config/plugin-data/pm-task-board/` 中已有的任务记录和 `TASK.md`。
-> - 若本机已安装 AGY Beautify，`scripts/sync-beautify.mjs` 会先创建 `.pm-kit.bak` 备份，且**仅合并 4 个工作流预设键**（4 角色预设、`reasoningEffort: "high"`、`timeoutSec: 540`、`customDirective`），绝不触碰主题、壁纸、代理、API Key 或历史会话。
+> - 若本机已安装 AGY Beautify，`scripts/sync-beautify.mjs` 会先创建 `.pm-kit.bak` 备份，且**仅合并工作流预设键**（4 角色预设、`reasoningEffort: "high"`、`timeoutSec: 540`、`customDirective`，并在 Windows 上自动将 `codexCliPath` 指向原生 `codex.exe` 绕过 `codex.js` 漏传 `windowsHide` 导致的 CMD 弹窗），绝不触碰主题、壁纸、代理、API Key 或历史会话。
 
 ---
 
