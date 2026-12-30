@@ -39,7 +39,7 @@ export const RECOMMENDED_ROLE_PRESETS = [
 ];
 
 export const RECOMMENDED_CUSTOM_DIRECTIVE =
-  'PM门禁分工：主模型任PM（摸底拆解、UI把关、抽检终验，不跳过确认）。派发dsh_run务必显式传role_id/role/permission_mode/reasoning_effort（coder/debugger与深度调研/PR审查用high；泛读与常规tester用medium）。四门禁：1)先发3-5行方案等确认再派coder；2)coder(astra)在独立worktree实现并跑本地校验回传简短交付单；3)research(luna,只读)单轮双维审查，失败派debugger(astra)定位，2轮熔断；4)审查与CI全绿后等用户确认（客户端先推测试包实测）再合并并清worktree。纯问答/小改走轻流。';
+  'PM门禁V2：主模型任薄层PM（交互/决策/联网/高危终验及单步微任务）；≥2步探索、查日志、脚本/文档与需验证修改一律打包外派Codex。dsh_run必传role_id/role/permission_mode/reasoning_effort。四门禁：1)research(luna,high)或debugger(astra,high)摸底起草3-5行方案，PM审定等确认；2)coder(astra,high)隔离worktree阶段闭环并回300-600字摘要；3)research(luna,high,new_session)双维审查(高危加astra复核)，2轮熔断，仅高危项PM抽检；4)CI全绿等确认(客户端先推测试包)后，一单交tester合并验证并清worktree。';
 
 function atomicWriteJson(filePath, data) {
   const tmpPath = `${filePath}.pm-kit.tmp`;

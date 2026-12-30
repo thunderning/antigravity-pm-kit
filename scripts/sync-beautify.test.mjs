@@ -132,6 +132,14 @@ test('resolves Windows native codex.exe next to codex.cmd and writes codexCliPat
   }
 });
 
+test('recommended custom directive stays within AGY Beautify hook 400-char slice limit', () => {
+  assert.ok(RECOMMENDED_CUSTOM_DIRECTIVE.length > 0);
+  assert.ok(
+    RECOMMENDED_CUSTOM_DIRECTIVE.length <= 400,
+    `Expected <= 400 chars, got ${RECOMMENDED_CUSTOM_DIRECTIVE.length}`,
+  );
+});
+
 test('rejects malformed JSON without overwriting original file', () => {
   const dir = mkdtempSync(join(tmpdir(), 'pm-kit-bad-'));
   try {

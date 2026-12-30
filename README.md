@@ -8,9 +8,9 @@
    - **一键 Gate 决策回传**：卡点/方案确认/合并门禁挂出按钮与自定义回复框，点击后自动写盘并直接回复当前对话。
    - **实时 Git Worktree 遥测**：显示分支、HEAD commit、`clean / N dirty` 状态，点击 `dirty` 徽章可展开查看脏文件清单。
    - **紧凑视图与里程碑进度条**：4 步视觉进度条（`方案 → 开发 → 审查/CI → 验收/合并`）、单行筛选栏、支持多 PR 历史（`pr_urls`）与测试/发布包标签（`release_tag`），`DONE` 卡片自动折叠保持清爽。
-2. **`pm-codex-gate`（PM + Codex + Gate-CI 全局协作门禁协议）**：
-   - 主模型担任 PM / 终验官，重度调研、开发、排错与测试分工给外部子代理（如搭配 AGY Beautify + Codex CLI）或内置子代理。
-   - 内置 **4 条工程硬门禁**：启动前确认 → 隔离 Git Worktree 单阶段推进 → 单轮双维度只读审查（2 轮打回熔断）→ 人工合并门禁（客户端/真机项目优先从 PR 分支先推测试包验收，测通后再合并）。
+2. **`pm-codex-gate`（PM + Codex + Gate-CI 全局协作门禁协议 V2）**：
+   - 主模型担任**薄层 PM / 决策与高危终验官**，将多步轻任务、方案起草、开发自测、独立审查与授权后收尾按完整阶段打包下放给外部子代理（如搭配 AGY Beautify + Codex CLI）或内置子代理，平衡主模型与 Codex 额度消耗。
+   - 内置 **4 条工程硬门禁** + **高危分级抽检** + **动态配平档位**：方案外包起草与启动前确认 → 隔离 Git Worktree 阶段级闭环 → 单轮双维度只读审查（2 轮打回熔断）→ 人工合并门禁与授权后一单收尾（客户端/真机项目优先从 PR 分支先推测试包验收，测通后再合并）。
 
 ---
 
@@ -81,10 +81,10 @@ cd antigravity-pm-kit
 
 | 角色 | `role_id` | 建议权限 | 默认思考强度 | 职责 |
 | :--- | :--- | :--- | :--- | :--- |
-| 调研与双维审查员 | `research` | `read-only` | 深度调研 / PR 审查 `high`；泛读 `medium` | 多文件调研、符号/契约核实、Gate-CI 单轮双维度 PR 审查 |
-| 主力开发工程师 | `coder` | `workspace-write` | `high`（1~3 行小修 `medium`） | 在隔离 git worktree 实现功能、单测与定向修复 |
-| 根因排错架构师 | `debugger` | `read-only` | `high` | 复杂 Bug 与 CI 失败日志根因定位 |
-| 测试与门禁执行员 | `tester` | `workspace-write` | `medium`（复杂验收 `high`） | 补齐测试、WDA 真机验收、盯 CI；仅在用户明确授权后合并/推包 |
+| 调研与双维审查员 | `research` | `read-only` | 深度调研 / 方案草拟 / PR 审查 `high`；常规查仓 `medium` | 仓库摸底、契约核实、门禁 1 常规方案草拟、Gate-CI 单轮双维度独立 PR 审查 |
+| 主力开发工程师 | `coder` | `workspace-write` | `high`（多步轻任务、脚本/文档与小修 `medium`） | 在隔离 git worktree 按阶段实现功能、回归单测与本地校验，承接需修改/验证的轻任务 |
+| 根因排错架构师 | `debugger` | `read-only` | `high` | 复杂 Bug 与 CI 失败根因定位、复杂跨模块架构方案草拟、高危改动独立只读复核 |
+| 测试与门禁执行员 | `tester` | `workspace-write` | `medium`（复杂验收 `high`） | 补齐测试、WDA 真机验收、盯 CI；仅在用户明确授权后一单合并、构建验证并清 worktree |
 
 ---
 
